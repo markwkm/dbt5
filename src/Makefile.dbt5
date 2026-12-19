@@ -16,7 +16,11 @@
 #
 # The compiler and linker options are expected from the environment or the
 # command line, as they are for the TPC-E Tools Makefile: CCFLAGS, LDFLAGS and
-# LIBS.
+# LIBS.  DBMS names the database management system to build the DBT-5
+# programs for, which selects the transactions/$(DBMS) source directory.
+# dbt5-build-egen sets it for every database management system it detects.
+
+DBMS ?=				pgsql
 
 include Makefile
 
@@ -36,11 +40,11 @@ DBT5Customer_src =		interfaces/CESUT.cpp
 DBT5Customer_obj =		$(DBT5Customer_src:.cpp=.o)
 
 
-DBT5Postgres_src =		transactions/pgsql/DBConnection.cpp \
-				transactions/pgsql/DBConnectionClientSide.cpp \
-				transactions/pgsql/DBConnectionServerSide.cpp
+DBT5DBMS_src =			transactions/$(DBMS)/DBConnection.cpp \
+				transactions/$(DBMS)/DBConnectionClientSide.cpp \
+				transactions/$(DBMS)/DBConnectionServerSide.cpp
 
-DBT5Postgres_obj =		$(DBT5Postgres_src:.cpp=.o)
+DBT5DBMS_obj =			$(DBT5DBMS_src:.cpp=.o)
 
 
 DBT5Socket_src =		interfaces/CSocket.cpp
@@ -126,14 +130,14 @@ BrokerageHouseMain:		EGenDriverLib \
 				EGenUtilities \
 				$(BrokerageHouseMain_obj) \
 				$(DBT5Brokerage_obj) \
-				$(DBT5Postgres_obj) \
+				$(DBT5DBMS_obj) \
 				$(DBT5Socket_obj) \
 				$(DBT5Transaction_obj)
 	cd $(OBJ); \
 	$(CXX) $(LDFLAGS) \
 				$(BrokerageHouseMain_obj) \
 				$(DBT5Brokerage_obj) \
-				$(DBT5Postgres_obj) \
+				$(DBT5DBMS_obj) \
 				$(DBT5Socket_obj) \
 				$(DBT5Transaction_obj) \
 				$(EGenUtilities_obj) \
@@ -167,7 +171,7 @@ TestTxn:			EGenDriverLib \
 				$(DBT5Base_obj) \
 				$(DBT5Brokerage_obj) \
 				$(DBT5Customer_obj) \
-				$(DBT5Postgres_obj) \
+				$(DBT5DBMS_obj) \
 				$(DBT5Socket_obj) \
 				$(DBT5Transaction_obj) \
 				$(TestTxn_obj)
@@ -176,7 +180,7 @@ TestTxn:			EGenDriverLib \
 				$(DBT5Base_obj) \
 				$(DBT5Brokerage_obj) \
 				$(DBT5Customer_obj) \
-				$(DBT5Postgres_obj) \
+				$(DBT5DBMS_obj) \
 				$(DBT5Socket_obj) \
 				$(DBT5Transaction_obj) \
 				$(EGenUtilities_obj) \
@@ -192,7 +196,7 @@ clean-dbt5:
 	rm -f			$(DBT5Base_obj) \
 				$(DBT5Brokerage_obj) \
 				$(DBT5Customer_obj) \
-				$(DBT5Postgres_obj) \
+				$(DBT5DBMS_obj) \
 				$(DBT5Socket_obj) \
 				$(DBT5Transaction_obj) \
 				$(DriverMain_obj) \

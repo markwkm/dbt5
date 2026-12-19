@@ -24,6 +24,11 @@ applies patches and copies the sponsored code and *Makefile.dbt5*, which
 builds the DBT-5 programs, into the TPC-E Tools directory before building
 TPC-E Tools with appropriate compiler and linker flags.
 
+The database management systems to build for are detected from the client
+libraries available, and the TPC-E Tools is built for each one detected.  The
+build stops if none are found.  Currently only PostgreSQL (pgsql) is
+supported, which is detected with **pg_config**.
+
 Proofed against TPC-E Tools v1.14.0.
 
 OPTIONS

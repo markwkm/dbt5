@@ -124,7 +124,6 @@ mkdir -p \
 		"${EGENOBJDIR}"/interfaces \
 		"${EGENOBJDIR}"/MarketExchange \
 		"${EGENOBJDIR}"/transactions \
-		"${EGENOBJDIR}"/transactions/pgsql \
 		"${EGENOBJDIR}"/BrokerageHouse \
 		"${EGENOBJDIR}"/Driver \
 		"${EGENOBJDIR}"/Customer \
@@ -167,16 +166,41 @@ if [ "${PATCH}" -eq 1 ]; then
 	done < "${SERIESFILE}"
 fi
 
-if command -v pg_config > /dev/null; then
-	EXTRAINCLUDE="-I$(pg_config --includedir)"
-	EXTRAINCLUDE="${EXTRAINCLUDE} -I$(pg_config --includedir-server)"
-	EXTRALDDIR="-L$(pg_config --libdir)"
+# Detect the database management systems that can be built for, which are
+# those with the client libraries and headers available.
+DBMSLIST=""
+
+if command -v pg_config > /dev/null && \
+		[ -f "$(pg_config --includedir)/libpq-fe.h" ]; then
+	DBMSLIST="${DBMSLIST} pgsql"
 fi
 
-(cd "${EGENDIR}/prj" && \
-		make -f Makefile.dbt5 clean && \
-		CCFLAGS="-Wall -D__unix -g -std=c++98 -ansi -D__STDC_FORMAT_MACROS -D__STDC_CONSTANT_MACROS -D_LARGEFILE64_SOURCE -DCOMPILE_CUSTOM_LOAD -DPGSQL -I${EGENDIR}/inc ${INCLUDEDIR} -I${EGENDIR}/Utilities/inc ${EXTRAINCLUDE}" \
-		LDFLAGS="${EXTRALDDIR}" \
-		LIBS="-lpthread -lpq" \
-		make -j"$(nproc)" -f Makefile.dbt5) \
-		|| { echo "ERROR: cannot build egen"; exit 1; }
+if [ "${DBMSLIST}" = "" ]; then
+	echo "ERROR: no supported database management system libraries found"
+	exit 1
+fi
+
+for DBMS in ${DBMSLIST}; do
+	echo "Building for ${DBMS}"
+	mkdir -p "${EGENOBJDIR}/transactions/${DBMS}" || exit 1
+	DBMSDEFINE="-D$(echo "${DBMS}" | tr '[:lower:]' '[:upper:]')"
+	EXTRAINCLUDE=""
+	EXTRALDDIR=""
+	LIBS="-lpthread"
+	case "${DBMS}" in
+	(pgsql)
+		EXTRAINCLUDE="-I$(pg_config --includedir)"
+		EXTRAINCLUDE="${EXTRAINCLUDE} -I$(pg_config --includedir-server)"
+		EXTRALDDIR="-L$(pg_config --libdir)"
+		LIBS="${LIBS} -lpq"
+		;;
+	esac
+
+	(cd "${EGENDIR}/prj" && \
+			make -f Makefile.dbt5 DBMS="${DBMS}" clean && \
+			CCFLAGS="-Wall -D__unix -g -std=c++98 -ansi -D__STDC_FORMAT_MACROS -D__STDC_CONSTANT_MACROS -D_LARGEFILE64_SOURCE -DCOMPILE_CUSTOM_LOAD ${DBMSDEFINE} -I${EGENDIR}/inc ${INCLUDEDIR} -I${EGENDIR}/Utilities/inc ${EXTRAINCLUDE}" \
+			LDFLAGS="${EXTRALDDIR}" \
+			LIBS="${LIBS}" \
+			make -j"$(nproc)" -f Makefile.dbt5 DBMS="${DBMS}") \
+			|| { echo "ERROR: cannot build egen for ${DBMS}"; exit 1; }
+done

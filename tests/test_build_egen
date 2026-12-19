@@ -55,12 +55,66 @@ build_egen_no_make() {
 	return ${STATUS}
 }
 
+# Run with a make that logs how it is called to ${MAKELOG}, to test what
+# the script passes to make.
+build_egen_log_make() {
+	OLDPATH="${PATH}"
+	PATH="${LOGMAKEDIR}:${PATH}"
+	build_egen "${@}"
+	STATUS=$?
+	PATH="${OLDPATH}"
+	return ${STATUS}
+}
+
+# Run with a PATH of only the tools the script needs and the stand-in make,
+# so that the system's pg_config is not found.  If ${1} is given, the
+# pg_config in that directory is available too.
+build_egen_tools_only() {
+	TOOLSDIR="${SHUNIT_TMPDIR}/tools"
+	rm -rf "${TOOLSDIR}"
+	mkdir -p "${TOOLSDIR}"
+	for TOOL in basename cat cmp cp dirname mkdir nproc realpath rm sh tr; do
+		ln -s "$(command -v "${TOOL}")" "${TOOLSDIR}/${TOOL}"
+	done
+	cp -p "${NOMAKEDIR}/make" "${TOOLSDIR}/make"
+	if [ -n "${1}" ]; then
+		cp -p "${1}/pg_config" "${TOOLSDIR}/pg_config"
+	fi
+	OLDPATH="${PATH}"
+	PATH="${TOOLSDIR}"
+	build_egen --build-only
+	STATUS=$?
+	PATH="${OLDPATH}"
+	return ${STATUS}
+}
+
 oneTimeSetUp() {
 	EGENDIR="${SHUNIT_TMPDIR}/egen"
 	NOMAKEDIR="${SHUNIT_TMPDIR}/nomake"
 	mkdir -p "${NOMAKEDIR}"
 	printf '#!/bin/sh\nexit 0\n' > "${NOMAKEDIR}/make"
 	chmod +x "${NOMAKEDIR}/make"
+
+	# A make that records its arguments and the flags the script sets.
+	LOGMAKEDIR="${SHUNIT_TMPDIR}/logmake"
+	MAKELOG="${SHUNIT_TMPDIR}/make.log"
+	mkdir -p "${LOGMAKEDIR}"
+	{
+		echo '#!/bin/sh'
+		echo 'echo "make ${*} CCFLAGS=${CCFLAGS} LIBS=${LIBS}" \
+>> "${MAKELOG}"'
+	} > "${LOGMAKEDIR}/make"
+	chmod +x "${LOGMAKEDIR}/make"
+	export MAKELOG
+
+	# A pg_config whose include directory has no libpq-fe.h.
+	NOHEADERDIR="${SHUNIT_TMPDIR}/noheader"
+	mkdir -p "${NOHEADERDIR}/include"
+	{
+		echo '#!/bin/sh'
+		echo "echo \"${NOHEADERDIR}/include\""
+	} > "${NOHEADERDIR}/pg_config"
+	chmod +x "${NOHEADERDIR}/pg_config"
 
 	cp -a "${TOPDIR}/egen" "${EGENDIR}"
 	if ! build_egen > "${SHUNIT_TMPDIR}/build-egen.log" 2>&1; then
@@ -132,6 +186,55 @@ test_force_overwrites_differing_makefile() {
 	assertTrue "Makefile.dbt5 was not overwritten" \
 			"cmp -s \"${TOPDIR}/src/Makefile.dbt5\" \
 			\"${EGENDIR}/prj/Makefile.dbt5\""
+}
+
+test_no_dbms_detected() {
+	check_setup || return 0
+	build_egen_tools_only
+	assertNotEquals "dbt5-build-egen did not fail" 0 $?
+	assertTrue "the error does not report no database: ${OUTPUT}" \
+			"echo \"${OUTPUT}\" | grep -q 'no supported database'"
+}
+
+test_pg_config_without_header() {
+	check_setup || return 0
+	build_egen_tools_only "${NOHEADERDIR}"
+	assertNotEquals "dbt5-build-egen did not fail" 0 $?
+	assertTrue "the error does not report no database: ${OUTPUT}" \
+			"echo \"${OUTPUT}\" | grep -q 'no supported database'"
+}
+
+test_detected_dbms_passed_to_make() {
+	check_setup || return 0
+	rm -f "${MAKELOG}"
+	build_egen_log_make --build-only
+	assertEquals "dbt5-build-egen failed: ${OUTPUT}" 0 $?
+	assertTrue "make was not called with DBMS=pgsql" \
+			"grep -q -e '-f Makefile.dbt5 DBMS=pgsql' \"${MAKELOG}\""
+	assertTrue "CCFLAGS does not define PGSQL" \
+			"grep -q -e 'CCFLAGS=.* -DPGSQL ' \"${MAKELOG}\""
+	assertTrue "LIBS does not link libpq" \
+			"grep -q -e 'LIBS=.*-lpq' \"${MAKELOG}\""
+}
+
+test_object_directory_created() {
+	check_setup || return 0
+	rm -rf "${EGENDIR}/obj/transactions/pgsql"
+	build_egen_no_make --build-only
+	assertEquals "dbt5-build-egen failed: ${OUTPUT}" 0 $?
+	assertTrue "obj/transactions/pgsql was not created" \
+			"[ -d \"${EGENDIR}/obj/transactions/pgsql\" ]"
+}
+
+test_clean_before_build() {
+	check_setup || return 0
+	rm -f "${MAKELOG}"
+	build_egen_log_make --build-only
+	assertEquals "dbt5-build-egen failed: ${OUTPUT}" 0 $?
+	assertTrue "the first make call is not clean" \
+			"sed -n 1p \"${MAKELOG}\" | grep -q -e ' DBMS=pgsql clean '"
+	assertTrue "the second make call is not the build" \
+			"sed -n 2p \"${MAKELOG}\" | grep -q -e '^make -j.* DBMS=pgsql '"
 }
 
 . "${SHUNIT2:-shunit2}"
