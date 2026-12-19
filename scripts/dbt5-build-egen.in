@@ -17,6 +17,8 @@ Usage:
 
 Options:
   --build-only   Do not patch TPC-E Tools before building
+  --force        overwrite an existing Makefile.dbt5 that differs from the
+                 one provided by DBT-5
   --include-dir=DIRECTORY
                  DIRECTORY of any custom code to build with TPC-E Tools
   --patch-dir=DIRECTORY
@@ -37,6 +39,7 @@ errormsg() {
 	echo "for more information."
 }
 
+FORCE=0
 PATCH=1
 INCLUDEDIR="-I/usr/local/include/dbt5"
 SOURCEDIR="/usr/local/share/dbt5"
@@ -53,6 +56,9 @@ while [ "${#}" -gt 0 ] ; do
 	case "${1}" in
 	(--build-only)
 		PATCH=0
+		;;
+	(--force)
+		FORCE=1
 		;;
 	(--include-dir)
 		shift
@@ -124,6 +130,22 @@ mkdir -p \
 		"${EGENOBJDIR}"/Customer \
 		"${EGENOBJDIR}"/TestTransactions || exit 1
 
+# Add the DBT-5 programs to the TPC-E Tools build with a makefile of their own
+# next to the TPC-E Tools Makefile, which is left as it is.  An existing
+# makefile that differs is not overwritten unless --force is given.
+DBT5MAKEFILE="${EGENDIR}/prj/Makefile.dbt5"
+if [ -e "${DBT5MAKEFILE}" ] && \
+		! cmp -s "${SOURCEDIR}/Makefile.dbt5" "${DBT5MAKEFILE}"; then
+	if [ "${FORCE}" -eq 1 ]; then
+		echo "WARNING: overwriting ${DBT5MAKEFILE}"
+	else
+		echo "ERROR: ${DBT5MAKEFILE} exists and differs from the one" \
+				"provided by DBT-5, use --force to overwrite it"
+		exit 1
+	fi
+fi
+cp -p "${SOURCEDIR}/Makefile.dbt5" "${DBT5MAKEFILE}" || exit 1
+
 if [ "${PATCH}" -eq 1 ]; then
 	if [ "${PATCHDIR}" = "" ]; then
 		PATCHDIR="/usr/share/dbt5/patches"
@@ -152,9 +174,9 @@ if command -v pg_config > /dev/null; then
 fi
 
 (cd "${EGENDIR}/prj" && \
-		make -f Makefile clean && \
+		make -f Makefile.dbt5 clean && \
 		CCFLAGS="-Wall -D__unix -g -std=c++98 -ansi -D__STDC_FORMAT_MACROS -D__STDC_CONSTANT_MACROS -D_LARGEFILE64_SOURCE -DCOMPILE_CUSTOM_LOAD -DPGSQL -I${EGENDIR}/inc ${INCLUDEDIR} -I${EGENDIR}/Utilities/inc ${EXTRAINCLUDE}" \
 		LDFLAGS="${EXTRALDDIR}" \
 		LIBS="-lpthread -lpq" \
-		make -j"$(nproc)" -f Makefile) \
+		make -j"$(nproc)" -f Makefile.dbt5) \
 		|| { echo "ERROR: cannot build egen"; exit 1; }

@@ -20,8 +20,9 @@ DESCRIPTION
 ===========
 
 **dbt5-build-egen** builds the TPC-E Tools with DBT-5 sponsored code.  It
-applies patches and copies the sponsored code into the TPC-E Tools directory
-before building TPC-E Tools with appropriate compiler and linker flags.
+applies patches and copies the sponsored code and *Makefile.dbt5*, which
+builds the DBT-5 programs, into the TPC-E Tools directory before building
+TPC-E Tools with appropriate compiler and linker flags.
 
 Proofed against TPC-E Tools v1.14.0.
 
@@ -30,6 +31,9 @@ OPTIONS
 
 --build-only  Do not patch TPC-E Tools before building
 --debug  Build with -DDEBUG
+--force  Overwrite an existing *Makefile.dbt5* in the TPC-E Tools **prj**
+        directory that differs from the one provided by DBT-5.  Without this
+        option the build stops instead.
 --include-dir=DIRECTORY  *directory* of any custom code to build with TPC-E
         Tools
 --patch-dir=DIRECTORY  *directory* of patches to apply to TPC-E Tools,

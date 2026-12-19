@@ -1,4 +1,19 @@
 add_test (
+    NAME build_egen
+    COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/test_build_egen
+)
+set_tests_properties (
+    build_egen
+    PROPERTIES
+    ENVIRONMENT
+    "TOPDIR=${CMAKE_SOURCE_DIR};DBT5_BUILD_EGEN=${CMAKE_BINARY_DIR}/dbt5-build-egen"
+    LABELS "integration;pgsql"
+    RUN_SERIAL TRUE
+    SKIP_RETURN_CODE 77
+    TIMEOUT 3600
+)
+
+add_test (
     NAME egen_chunking
     COMMAND /bin/sh ${CMAKE_CURRENT_SOURCE_DIR}/test_egen_chunking
 )

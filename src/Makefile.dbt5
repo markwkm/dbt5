@@ -1,0 +1,206 @@
+#
+# This file is released under the terms of the Artistic License.  Please see
+# the file LICENSE, included in this package, for details.
+#
+# Copyright The DBT-5 Authors
+#
+# Adds the DBT-5 programs to the TPC-E Tools build.  dbt5-build-egen copies
+# this file next to the TPC-E Tools Makefile, in egen/prj, and builds with:
+#
+#     make -f Makefile.dbt5
+#
+# The TPC-E Tools Makefile is included, so its variables, pattern rules and
+# targets are used as they are.  Only what DBT-5 adds is defined here:
+# prerequisites are added to its "all" target, and its "clean" target also
+# removes what is built here.
+#
+# The compiler and linker options are expected from the environment or the
+# command line, as they are for the TPC-E Tools Makefile: CCFLAGS, LDFLAGS and
+# LIBS.
+
+include Makefile
+
+DBT5Base_src =			interfaces/BaseInterface.cpp
+
+DBT5Base_obj =			$(DBT5Base_src:.cpp=.o)
+
+
+DBT5Brokerage_src =		BrokerageHouse/BrokerageHouse.cpp \
+				interfaces/TxnHarnessSendToMarket.cpp
+
+DBT5Brokerage_obj =		$(DBT5Brokerage_src:.cpp=.o)
+
+
+DBT5Customer_src =		interfaces/CESUT.cpp
+
+DBT5Customer_obj =		$(DBT5Customer_src:.cpp=.o)
+
+
+DBT5Postgres_src =		transactions/pgsql/DBConnection.cpp \
+				transactions/pgsql/DBConnectionClientSide.cpp \
+				transactions/pgsql/DBConnectionServerSide.cpp
+
+DBT5Postgres_obj =		$(DBT5Postgres_src:.cpp=.o)
+
+
+DBT5Socket_src =		interfaces/CSocket.cpp
+
+DBT5Socket_obj =		$(DBT5Socket_src:.cpp=.o)
+
+
+DBT5Transaction_src =		transactions/BrokerVolumeDB.cpp \
+				transactions/CustomerPositionDB.cpp \
+				transactions/DataMaintenanceDB.cpp \
+				transactions/MarketFeedDB.cpp \
+				transactions/MarketWatchDB.cpp \
+				transactions/SecurityDetailDB.cpp \
+				transactions/TradeCleanupDB.cpp \
+				transactions/TradeLookupDB.cpp \
+				transactions/TradeOrderDB.cpp \
+				transactions/TradeResultDB.cpp \
+				transactions/TradeStatusDB.cpp \
+				transactions/TradeUpdateDB.cpp \
+				transactions/TxnBaseDB.cpp
+
+DBT5Transaction_obj =		$(DBT5Transaction_src:.cpp=.o)
+
+
+DriverMain_src =		Driver/Driver.cpp \
+				Driver/DriverMain.cpp \
+				Customer/Customer.cpp \
+				interfaces/DMSUT.cpp
+
+DriverMain_obj =		$(DriverMain_src:.cpp=.o)
+
+
+MarketExchangeMain_src =	interfaces/MEESUT.cpp \
+				MarketExchange/MarketExchange.cpp \
+				MarketExchange/MarketExchangeMain.cpp
+
+MarketExchangeMain_obj =	$(MarketExchangeMain_src:.cpp=.o)
+
+
+BrokerageHouseMain_src =	BrokerageHouse/BrokerageHouseMain.cpp
+
+BrokerageHouseMain_obj =	$(BrokerageHouseMain_src:.cpp=.o)
+
+
+TestTxn_src =			interfaces/DMSUTtest.cpp \
+				interfaces/MEESUTtest.cpp \
+				TestTransactions/TestTxn.cpp \
+				interfaces/TxnHarnessSendToMarketTest.cpp
+
+TestTxn_obj =			$(TestTxn_src:.cpp=.o)
+
+
+DBT5_progs =			MarketExchangeMain \
+				BrokerageHouseMain \
+				DriverMain \
+				TestTxn
+
+# The first target of the TPC-E Tools Makefile is "all", so it remains the
+# default goal.  Rules without recipes only add prerequisites.
+
+all:				$(DBT5_progs)
+
+clean:				clean-dbt5
+
+MarketExchangeMain:		EGenDriverLib \
+				EGenUtilities \
+				$(DBT5Base_obj) \
+				$(DBT5Socket_obj) \
+				$(MarketExchangeMain_obj)
+	cd $(OBJ); \
+	$(CXX) $(LDFLAGS) \
+				$(DBT5Base_obj) \
+				$(DBT5Socket_obj) \
+				$(MarketExchangeMain_obj) \
+				$(EGenUtilities_obj) \
+				$(LIB)/$(EGenDriverLib_lib) \
+				$(LIBS) \
+				-o $(EXE)/$@; \
+	cd $(PRJ); \
+	ls -l $(EXE)
+
+BrokerageHouseMain:		EGenDriverLib \
+				EGenUtilities \
+				$(BrokerageHouseMain_obj) \
+				$(DBT5Brokerage_obj) \
+				$(DBT5Postgres_obj) \
+				$(DBT5Socket_obj) \
+				$(DBT5Transaction_obj)
+	cd $(OBJ); \
+	$(CXX) $(LDFLAGS) \
+				$(BrokerageHouseMain_obj) \
+				$(DBT5Brokerage_obj) \
+				$(DBT5Postgres_obj) \
+				$(DBT5Socket_obj) \
+				$(DBT5Transaction_obj) \
+				$(EGenUtilities_obj) \
+				$(LIB)/$(EGenDriverLib_lib) \
+				$(LIBS) \
+				-o $(EXE)/$@; \
+	cd $(PRJ); \
+	ls -l $(EXE)
+
+DriverMain:			EGenDriverLib \
+				EGenUtilities \
+				$(DBT5Base_obj) \
+				$(DBT5Customer_obj) \
+				$(DBT5Socket_obj) \
+				$(DriverMain_obj)
+	cd $(OBJ); \
+	$(CXX) $(LDFLAGS) \
+				$(DBT5Base_obj) \
+				$(DBT5Socket_obj) \
+				$(DBT5Customer_obj) \
+				$(DriverMain_obj) \
+				$(EGenUtilities_obj) \
+				$(LIB)/$(EGenDriverLib_lib) \
+				$(LIBS) \
+				-o $(EXE)/$@; \
+	cd $(PRJ); \
+	ls -l $(EXE)
+
+TestTxn:			EGenDriverLib \
+				EGenUtilities \
+				$(DBT5Base_obj) \
+				$(DBT5Brokerage_obj) \
+				$(DBT5Customer_obj) \
+				$(DBT5Postgres_obj) \
+				$(DBT5Socket_obj) \
+				$(DBT5Transaction_obj) \
+				$(TestTxn_obj)
+	cd $(OBJ); \
+	$(CXX) $(LDFLAGS) \
+				$(DBT5Base_obj) \
+				$(DBT5Brokerage_obj) \
+				$(DBT5Customer_obj) \
+				$(DBT5Postgres_obj) \
+				$(DBT5Socket_obj) \
+				$(DBT5Transaction_obj) \
+				$(EGenUtilities_obj) \
+				$(TestTxn_obj) \
+				$(LIB)/$(EGenDriverLib_lib) \
+				$(LIBS) \
+				-o $(EXE)/$@; \
+	cd $(PRJ); \
+	ls -l $(EXE)
+
+clean-dbt5:
+	cd $(OBJ); \
+	rm -f			$(DBT5Base_obj) \
+				$(DBT5Brokerage_obj) \
+				$(DBT5Customer_obj) \
+				$(DBT5Postgres_obj) \
+				$(DBT5Socket_obj) \
+				$(DBT5Transaction_obj) \
+				$(DriverMain_obj) \
+				$(BrokerageHouseMain_obj) \
+				$(MarketExchangeMain_obj) \
+				$(TestTxn_obj); \
+	cd $(EXE); \
+	rm -f			$(DBT5_progs); \
+	cd $(PRJ)
+
+.PHONY:				clean-dbt5

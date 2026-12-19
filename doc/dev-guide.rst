@@ -122,6 +122,13 @@ happens; when the kit is not installed, the test must be told where to find
     DBT5_BUILD_EGEN=build/release/dbt5-build-egen \
             sh tests/test_egen_chunking
 
+The *build_egen* test builds the TPC-E Tools in a temporary directory with
+`dbt5-build-egen` and verifies that the DBT-5 programs were built, that
+`Makefile.dbt5` was installed, and that the TPC-E Tools `Makefile` was not
+changed.  It also verifies that a `Makefile.dbt5` that differs is not
+overwritten, and is with `--force`.  The test requires the `egen` submodule
+to be initialized and `pg_config`, and is skipped otherwise.
+
 The *egen_chunking* test builds the TPC-E Tools in a temporary
 directory, then generates flat data files once with a single `EGenLoader`
 instance covering every customer and again with multiple instances each

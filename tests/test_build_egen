@@ -1,0 +1,137 @@
+#!/bin/sh
+#
+# This file is released under the terms of the Artistic License.
+# Please see the file LICENSE, included in this package, for details.
+#
+# Copyright The DBT-5 Authors
+#
+
+# Verify that dbt5-build-egen builds the TPC-E Tools and the DBT-5
+# programs with Makefile.dbt5, leaves the TPC-E Tools Makefile alone,
+# and does not overwrite a Makefile.dbt5 that differs unless --force is
+# given.
+#
+# One build of a copy of the egen tree is made in the shunit2 temporary
+# directory, so the egen tree in the source directory is never changed.
+# The tests of the overwrite handling run dbt5-build-egen again with a
+# stand-in for make, so only what the script does with Makefile.dbt5 is
+# tested and they take no time.
+#
+# Requires the egen submodule to be initialized and the PostgreSQL
+# development files; exits 77 (skip) otherwise.
+
+TOPDIR=${TOPDIR:-$(dirname "${0}")/..}
+DBT5_BUILD_EGEN=${DBT5_BUILD_EGEN:-$(command -v dbt5-build-egen)}
+SETUP_ERROR=""
+
+if [ ! -d "${TOPDIR}/egen/prj" ]; then
+	echo "egen submodule not initialized, skipping"
+	exit 77
+fi
+
+if ! command -v pg_config > /dev/null; then
+	echo "pg_config not found, skipping"
+	exit 77
+fi
+
+# ${@} additional dbt5-build-egen arguments.  The output is saved in
+# ${OUTPUT} and the exit status is the script's.
+build_egen() {
+	OUTPUT="$(sh "${DBT5_BUILD_EGEN}" \
+			--include-dir="${TOPDIR}/src/include" \
+			--patch-dir="${TOPDIR}/patches" \
+			--source-dir="${TOPDIR}/src" \
+			"${@}" "${EGENDIR}" 2>&1)"
+}
+
+# Run with a make that does nothing, to test only the script's handling of
+# Makefile.dbt5.
+build_egen_no_make() {
+	OLDPATH="${PATH}"
+	PATH="${NOMAKEDIR}:${PATH}"
+	build_egen "${@}"
+	STATUS=$?
+	PATH="${OLDPATH}"
+	return ${STATUS}
+}
+
+oneTimeSetUp() {
+	EGENDIR="${SHUNIT_TMPDIR}/egen"
+	NOMAKEDIR="${SHUNIT_TMPDIR}/nomake"
+	mkdir -p "${NOMAKEDIR}"
+	printf '#!/bin/sh\nexit 0\n' > "${NOMAKEDIR}/make"
+	chmod +x "${NOMAKEDIR}/make"
+
+	cp -a "${TOPDIR}/egen" "${EGENDIR}"
+	if ! build_egen > "${SHUNIT_TMPDIR}/build-egen.log" 2>&1; then
+		SETUP_ERROR="egen build failed: ${SHUNIT_TMPDIR}/build-egen.log"
+		echo "${OUTPUT}" >> "${SHUNIT_TMPDIR}/build-egen.log"
+	fi
+}
+
+# Start each test with the Makefile.dbt5 that dbt5-build-egen installed.
+setUp() {
+	cp -p "${TOPDIR}/src/Makefile.dbt5" "${EGENDIR}/prj/Makefile.dbt5"
+}
+
+check_setup() {
+	if [ -n "${SETUP_ERROR}" ]; then
+		fail "${SETUP_ERROR}"
+		return 1
+	fi
+	return 0
+}
+
+test_programs_built() {
+	check_setup || return 0
+	for PROGRAM in BrokerageHouseMain DriverMain EGenLoader EGenValidate \
+			MarketExchangeMain TestTxn; do
+		assertTrue "${PROGRAM} was not built" \
+				"[ -x \"${EGENDIR}/bin/${PROGRAM}\" ]"
+	done
+}
+
+test_makefile_dbt5_copied() {
+	check_setup || return 0
+	assertTrue "Makefile.dbt5 differs from the one provided" \
+			"cmp -s \"${TOPDIR}/src/Makefile.dbt5\" \
+			\"${EGENDIR}/prj/Makefile.dbt5\""
+}
+
+test_tpce_tools_makefile_unchanged() {
+	check_setup || return 0
+	assertTrue "the TPC-E Tools Makefile was changed" \
+			"cmp -s \"${TOPDIR}/egen/prj/Makefile\" \
+			\"${EGENDIR}/prj/Makefile\""
+}
+
+test_identical_makefile_accepted() {
+	check_setup || return 0
+	build_egen_no_make --build-only
+	assertEquals "dbt5-build-egen failed: ${OUTPUT}" 0 $?
+}
+
+test_differing_makefile_not_overwritten() {
+	check_setup || return 0
+	echo "# local change" >> "${EGENDIR}/prj/Makefile.dbt5"
+	cp -p "${EGENDIR}/prj/Makefile.dbt5" "${SHUNIT_TMPDIR}/local-copy"
+	build_egen_no_make --build-only
+	assertNotEquals "dbt5-build-egen did not fail" 0 $?
+	assertTrue "the error does not mention --force: ${OUTPUT}" \
+			"echo \"${OUTPUT}\" | grep -q -e --force"
+	assertTrue "Makefile.dbt5 was overwritten" \
+			"cmp -s \"${SHUNIT_TMPDIR}/local-copy\" \
+			\"${EGENDIR}/prj/Makefile.dbt5\""
+}
+
+test_force_overwrites_differing_makefile() {
+	check_setup || return 0
+	echo "# local change" >> "${EGENDIR}/prj/Makefile.dbt5"
+	build_egen_no_make --build-only --force
+	assertEquals "dbt5-build-egen failed: ${OUTPUT}" 0 $?
+	assertTrue "Makefile.dbt5 was not overwritten" \
+			"cmp -s \"${TOPDIR}/src/Makefile.dbt5\" \
+			\"${EGENDIR}/prj/Makefile.dbt5\""
+}
+
+. "${SHUNIT2:-shunit2}"

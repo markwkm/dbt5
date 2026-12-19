@@ -12,7 +12,12 @@ different database management systems at the same time.
 
 DBT-5 provides a script to apply patches and provide code to compile the TPC-E
 Tools. The patches that are applied are minor code changes and code is supplied
-to build sponsor supplied code.
+to build sponsor supplied code.  The DBT-5 programs are built with
+``Makefile.dbt5``, which `dbt5-build-egen` copies into the ``prj``
+directory next to the TPC-E Tools ``Makefile``.  It includes that
+``Makefile`` and does not modify it.  `dbt5-build-egen` refuses to
+overwrite an existing ``Makefile.dbt5`` that differs from its own unless
+`--force` is given.
 
 The TPC-E Tools source is provided by the ``egen`` git submodule, which
 tracks https://github.com/osdldbt/egen.git.  Initialize it when cloning the
