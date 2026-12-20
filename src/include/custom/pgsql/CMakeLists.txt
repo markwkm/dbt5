@@ -1,5 +1,4 @@
-install (FILES pgloader.h
-               PGSQLAccountPermissionLoad.h
+install (FILES PGSQLAccountPermissionLoad.h
                PGSQLAddressLoad.h
                PGSQLBrokerLoad.h
                PGSQLCashTransactionLoad.h
@@ -18,7 +17,8 @@ install (FILES pgloader.h
                PGSQLHoldingSummaryLoad.h
                PGSQLIndustryLoad.h
                PGSQLLastTradeLoad.h
-               PGSQLLoad.h
+               PGSQLLoad_stdafx.h
+               PGSQLLoader.h
                PGSQLLoaderFactory.h
                PGSQLNewsItemLoad.h
                PGSQLNewsXRefLoad.h

@@ -42,7 +42,7 @@
 #ifndef PGSQL_TAXRATE_LOAD_H
 #define PGSQL_TAXRATE_LOAD_H
 
-#include "pgloader.h"
+#include "PGSQLLoader.h"
 
 namespace TPCE
 {

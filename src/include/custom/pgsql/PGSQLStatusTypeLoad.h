@@ -42,7 +42,7 @@
 #ifndef PGSQL_STATUS_TYPE_LOAD_H
 #define PGSQL_STATUS_TYPE_LOAD_H
 
-#include "pgloader.h"
+#include "PGSQLLoader.h"
 
 namespace TPCE
 {

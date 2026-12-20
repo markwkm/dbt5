@@ -42,7 +42,7 @@
 #ifndef PGSQL_SECTOR_LOAD_H
 #define PGSQL_SECTOR_LOAD_H
 
-#include "pgloader.h"
+#include "PGSQLLoader.h"
 
 namespace TPCE
 {

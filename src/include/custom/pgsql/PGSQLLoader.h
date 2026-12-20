@@ -39,8 +39,8 @@
 // Class representing PostgreSQL database loader.
 //
 
-#ifndef PG_LOADER_H
-#define PG_LOADER_H
+#ifndef PGSQL_LOADER_H
+#define PGSQL_LOADER_H
 
 #include <cstring>
 #include <libpq-fe.h>
@@ -112,7 +112,7 @@ public:
 	void
 	WriteNextRecord(const T &next_record)
 	{
-		printf("pgloader - const ref\n");
+		printf("CPGSQLLoader - const ref\n");
 	};
 };
 
@@ -266,4 +266,4 @@ CPGSQLLoader<T>::Disconnect()
 
 } // namespace TPCE
 
-#endif // PG_LOADER_H
+#endif // PGSQL_LOADER_H

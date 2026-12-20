@@ -42,7 +42,7 @@
 #ifndef PGSQL_COMPANY_COMPETITOR_LOAD_H
 #define PGSQL_COMPANY_COMPETITOR_LOAD_H
 
-#include "pgloader.h"
+#include "PGSQLLoader.h"
 
 namespace TPCE
 {

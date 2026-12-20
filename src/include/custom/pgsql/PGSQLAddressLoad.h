@@ -42,10 +42,10 @@
 #ifndef PGSQL_ADDRESS_LOAD_H
 #define PGSQL_ADDRESS_LOAD_H
 
+#include "PGSQLLoader.h"
+
 namespace TPCE
 {
-
-#include "pgloader.h"
 
 class CPGSQLAddressLoad: public CPGSQLLoader<ADDRESS_ROW>
 {

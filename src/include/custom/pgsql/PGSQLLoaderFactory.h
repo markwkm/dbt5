@@ -43,7 +43,7 @@
 #ifndef PGSQL_LOADER_FACTORY_H
 #define PGSQL_LOADER_FACTORY_H
 
-#include "PGSQLLoad.h"
+#include "PGSQLLoad_stdafx.h"
 
 namespace TPCE
 {

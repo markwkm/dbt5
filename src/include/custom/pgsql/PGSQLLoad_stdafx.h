@@ -35,12 +35,12 @@
  * - 2010 Mark Wong <markwkm@postgresql.org>
  */
 
-#ifndef PGSQLLOAD_H
-#define PGSQLLOAD_H
+#ifndef PGSQL_LOAD_STDAFX_H
+#define PGSQL_LOAD_STDAFX_H
 
 #include "EGenBaseLoader_stdafx.h"
 
-#include "pgloader.h"
+#include "PGSQLLoader.h"
 #include "PGSQLAccountPermissionLoad.h"
 #include "PGSQLAddressLoad.h"
 #include "PGSQLBrokerLoad.h"
@@ -75,4 +75,4 @@
 #include "PGSQLWatchListLoad.h"
 #include "PGSQLZipCodeLoad.h"
 
-#endif // #ifndef PGSQLLOAD_H
+#endif // #ifndef PGSQL_LOAD_STDAFX_H
