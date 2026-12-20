@@ -19,10 +19,24 @@
 # LIBS.  DBMS names the database management system to build the DBT-5
 # programs for, which selects the transactions/$(DBMS) source directory.
 # dbt5-build-egen sets it for every database management system it detects.
+#
+# Everything is built into directories of the database management system's
+# own, obj/$(DBMS), lib/$(DBMS) and bin/$(DBMS), so that a build for one does
+# not replace or clean the programs of another.  The directories must exist
+# before make is run.
 
 DBMS ?=				pgsql
 
 include Makefile
+
+# Replace the TPC-E Tools directories with the ones for $(DBMS).  The TPC-E
+# Tools recipes change to $(OBJ) before linking into $(LIB) and $(EXE) and
+# then change back to $(PRJ), so these paths are made absolute.
+
+PRJ :=				$(CURDIR)
+OBJ :=				$(abspath $(CURDIR)/../obj/$(DBMS))
+LIB :=				$(abspath $(CURDIR)/../lib/$(DBMS))
+EXE :=				$(abspath $(CURDIR)/../bin/$(DBMS))
 
 DBT5Base_src =			interfaces/BaseInterface.cpp
 

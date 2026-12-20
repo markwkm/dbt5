@@ -109,7 +109,6 @@ if [ $# -eq 0 ]; then
 fi
 EGENDIR="$(realpath "${1}")"
 shift
-EGENOBJDIR="${EGENDIR}/obj"
 
 cp -pr \
 		"${SOURCEDIR}"/interfaces \
@@ -120,14 +119,6 @@ cp -pr \
 		"${SOURCEDIR}"/Customer \
 		"${SOURCEDIR}"/TestTransactions \
 		"${EGENDIR}"/src/ || exit 1
-mkdir -p \
-		"${EGENOBJDIR}"/interfaces \
-		"${EGENOBJDIR}"/MarketExchange \
-		"${EGENOBJDIR}"/transactions \
-		"${EGENOBJDIR}"/BrokerageHouse \
-		"${EGENOBJDIR}"/Driver \
-		"${EGENOBJDIR}"/Customer \
-		"${EGENOBJDIR}"/TestTransactions || exit 1
 
 # Add the DBT-5 programs to the TPC-E Tools build with a makefile of their own
 # next to the TPC-E Tools Makefile, which is left as it is.  An existing
@@ -182,7 +173,19 @@ fi
 
 for DBMS in ${DBMSLIST}; do
 	echo "Building for ${DBMS}"
-	mkdir -p "${EGENOBJDIR}/transactions/${DBMS}" || exit 1
+	# Each database management system is built into directories of its own,
+	# so that its programs, bin/${DBMS}, do not replace another's.
+	EGENOBJDIR="${EGENDIR}/obj/${DBMS}"
+	mkdir -p \
+			"${EGENDIR}/bin/${DBMS}" \
+			"${EGENDIR}/lib/${DBMS}" \
+			"${EGENOBJDIR}"/interfaces \
+			"${EGENOBJDIR}"/MarketExchange \
+			"${EGENOBJDIR}/transactions/${DBMS}" \
+			"${EGENOBJDIR}"/BrokerageHouse \
+			"${EGENOBJDIR}"/Driver \
+			"${EGENOBJDIR}"/Customer \
+			"${EGENOBJDIR}"/TestTransactions || exit 1
 	DBMSDEFINE="-D$(echo "${DBMS}" | tr '[:lower:]' '[:upper:]')"
 	EXTRAINCLUDE=""
 	EXTRALDDIR=""

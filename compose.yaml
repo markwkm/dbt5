@@ -47,8 +47,8 @@ services:
       - -c
       - |
         ln -sf /dev/stderr /tmp/BrokerageHouse_Error.log
-        exec /opt/egen/bin/BrokerageHouseMain -h database -m market -d dbt5 \
-            -o /tmp
+        exec /opt/egen/bin/pgsql/BrokerageHouseMain -h database -m market \
+            -d dbt5 -o /tmp
 
   market:
     image: dbt5:${PGVER:-18}
@@ -67,8 +67,8 @@ services:
       - |
         ln -sf /dev/stderr /tmp/error-me-1.log
         ln -sf /dev/stdio /tmp/MarketExchange.log
-        exec /opt/egen/bin/MarketExchangeMain -h broker -i /opt/egen/flat_in \
-            -t ${CUSTOMERS:-1000} -o /tmp/market
+        exec /opt/egen/bin/pgsql/MarketExchangeMain -h broker \
+            -i /opt/egen/flat_in -t ${CUSTOMERS:-1000} -o /tmp/market
 
   load:
     profiles: [manual]
@@ -121,9 +121,9 @@ services:
           done
           sleep 1
         done) &
-        /opt/egen/bin/DriverMain -h broker -i /opt/egen/flat_in -o "$$OUTDIR" \
-            -t ${CUSTOMERS:-1000} -w ${DAYS:-1} -f ${SCALEFACTOR:-1} \
-            -u ${USERS:-1} "$$@"
+        /opt/egen/bin/pgsql/DriverMain -h broker -i /opt/egen/flat_in \
+            -o "$$OUTDIR" -t ${CUSTOMERS:-1000} -w ${DAYS:-1} \
+            -f ${SCALEFACTOR:-1} -u ${USERS:-1} "$$@"
         cp /tmp/market/mix-me*.log "$$OUTDIR/"
       - --
 

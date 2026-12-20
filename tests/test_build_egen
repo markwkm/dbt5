@@ -141,7 +141,7 @@ test_programs_built() {
 	for PROGRAM in BrokerageHouseMain DriverMain EGenLoader EGenValidate \
 			MarketExchangeMain TestTxn; do
 		assertTrue "${PROGRAM} was not built" \
-				"[ -x \"${EGENDIR}/bin/${PROGRAM}\" ]"
+				"[ -x \"${EGENDIR}/bin/pgsql/${PROGRAM}\" ]"
 	done
 }
 
@@ -219,11 +219,29 @@ test_detected_dbms_passed_to_make() {
 
 test_object_directory_created() {
 	check_setup || return 0
-	rm -rf "${EGENDIR}/obj/transactions/pgsql"
+	rm -rf "${EGENDIR}/obj/pgsql/transactions/pgsql" \
+			"${EGENDIR}/lib/pgsql" "${EGENDIR}/bin/pgsql"
 	build_egen_no_make --build-only
 	assertEquals "dbt5-build-egen failed: ${OUTPUT}" 0 $?
-	assertTrue "obj/transactions/pgsql was not created" \
-			"[ -d \"${EGENDIR}/obj/transactions/pgsql\" ]"
+	for DIR in obj/pgsql/transactions/pgsql lib/pgsql bin/pgsql; do
+		assertTrue "${DIR} was not created" \
+				"[ -d \"${EGENDIR}/${DIR}\" ]"
+	done
+}
+
+# Cleaning the build for one database management system leaves the programs
+# built for another alone.
+test_clean_leaves_other_dbms() {
+	check_setup || return 0
+	mkdir -p "${EGENDIR}/bin/other"
+	touch "${EGENDIR}/bin/other/EGenLoader"
+	(cd "${EGENDIR}/prj" && make -f Makefile.dbt5 DBMS=pgsql clean) \
+			> /dev/null 2>&1
+	assertTrue "bin/other/EGenLoader was removed" \
+			"[ -f \"${EGENDIR}/bin/other/EGenLoader\" ]"
+	assertFalse "bin/pgsql/EGenLoader was not removed" \
+			"[ -f \"${EGENDIR}/bin/pgsql/EGenLoader\" ]"
+	rm -rf "${EGENDIR}/bin/other"
 }
 
 test_clean_before_build() {

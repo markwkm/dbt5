@@ -61,7 +61,7 @@ oneTimeSetUp() {
 		SETUP_ERROR="egen build failed: ${SHUNIT_TMPDIR}/build-egen.log"
 		return
 	fi
-	LOADER="${EGENDIR}/bin/EGenLoader"
+	LOADER="${EGENDIR}/bin/pgsql/EGenLoader"
 
 	WORK="${SHUNIT_TMPDIR}/data"
 

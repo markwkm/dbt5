@@ -107,7 +107,7 @@ build_egen_tree() {
 		SETUP_ERROR="egen build failed: ${SHUNIT_TMPDIR}/build-egen.log"
 		return 1
 	fi
-	TESTTXN="${EGENDIR}/bin/TestTxn"
+	TESTTXN="${EGENDIR}/bin/pgsql/TestTxn"
 	return 0
 }
 

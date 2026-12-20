@@ -253,7 +253,7 @@ if [ -z "${EGENDIR}" ]; then
 	echo "EGENDIR not defined, specify EGen's directory."
 	exit 1
 else
-	EGENLOADER="${EGENDIR}/bin/EGenLoader"
+	EGENLOADER="${EGENDIR}/bin/pgsql/EGenLoader"
 	if [ ! -f "${EGENLOADER}" ]; then
 		echo "Cannot verify that '${EGENLOADER}' exists..."
 		exit 1

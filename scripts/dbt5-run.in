@@ -821,8 +821,8 @@ if [ -n "${MAX_RETRIES}" ]; then
 fi
 
 if [ "${CONFIGFILE}" = "" ]; then
-	eval "${EGENHOME}/bin/BrokerageHouseMain ${DB_HOSTNAME_ARG} -d ${DB_NAME} \
-			${DB_PORT_ARG} -o ${BH_OUTPUT_DIR} ${CLIENTSIDEARG} \
+	eval "${EGENHOME}/bin/${DBMS}/BrokerageHouseMain ${DB_HOSTNAME_ARG} \
+			-d ${DB_NAME} ${DB_PORT_ARG} -o ${BH_OUTPUT_DIR} ${CLIENTSIDEARG} \
 			${MAXRETRIESARG} ${VERBOSE_FLAG} \
 			> ${BH_OUTPUT_DIR}/bh.out 2>&1" &
 else
@@ -879,7 +879,7 @@ else
 
 		TMPDIR="${BH_OUTPUT_DIR}/${HOSTNAME}.${INDEX}"
 		eval "${BROKERAGE_COMMAND} mkdir -p ${TMPDIR}"
-		eval "${BROKERAGE_COMMAND} ${EGENHOME}/bin/BrokerageHouseMain \
+		eval "${BROKERAGE_COMMAND} ${EGENHOME}/bin/${DBMS}/BrokerageHouseMain \
 				${BHPORTARG} -m ${MARKET_HOSTNAME} ${MEEPORTARG} \
 				${DB_HOSTNAME_ARG} -d ${DB_NAME} ${DB_PORT_ARG} \
 				${MAXRETRIESARG} -o ${TMPDIR} > ${TMPDIR}/bh.out 2>&1" &
@@ -903,7 +903,7 @@ if [ -n "${MEE_CONNECTIONS}" ]; then
 fi
 
 if [ "${CONFIGFILE}" = "" ]; then
-	eval "${EGENHOME}/bin/MarketExchangeMain -c ${CUSTOMERS_INSTANCE} \
+	eval "${EGENHOME}/bin/${DBMS}/MarketExchangeMain -c ${CUSTOMERS_INSTANCE} \
 			-t ${CUSTOMERS_TOTAL} -i ${EGENHOME}/flat_in -o ${MEE_OUTPUT_DIR} \
 			${MEECONNARG} ${VERBOSE_FLAG} > ${MEE_OUTPUT_DIR}/mee.out 2>&1" &
 else
@@ -949,7 +949,7 @@ else
 
 		TMPDIR="${MEE_OUTPUT_DIR}/${HOSTNAME}.${INDEX}"
 		eval "${MARKET_COMMAND} mkdir -p ${TMPDIR}"
-		eval "${MARKET_COMMAND} ${EGENHOME}/bin/MarketExchangeMain \
+		eval "${MARKET_COMMAND} ${EGENHOME}/bin/${DBMS}/MarketExchangeMain \
 				${MEEPORTARG} -h ${BROKERAGE_HOSTNAME} ${BHPORTARG} \
 				-c ${CUSTOMERS_INSTANCE} -t ${CUSTOMERS_TOTAL} ${MEECONNARG} \
 				-i ${EGENHOME}/flat_in -o ${TMPDIR} > ${TMPDIR}/mee.out 2>&1" &
@@ -969,7 +969,7 @@ echo "## 3. Starting Customer driver(s)"
 if [ "${CONFIGFILE}" = "" ]; then
 	echo
 	echo "* 1 user starting every ${SLEEPY} milliseconds."
-	eval "${EGENHOME}/bin/DriverMain -c ${CUSTOMERS_INSTANCE} \
+	eval "${EGENHOME}/bin/${DBMS}/DriverMain -c ${CUSTOMERS_INSTANCE} \
 			-t ${CUSTOMERS_TOTAL} -f ${SCALE_FACTOR} -w ${ITD} -d ${DURATION} \
 			-y ${SLEEPY} -u ${USERS} -n ${PACING_DELAY} ${SEEDARG} \
 			-i ${EGENHOME}/flat_in -o ${DRIVER_OUTPUT_DIR} \
@@ -1025,7 +1025,7 @@ else
 
 		TMPDIR="${DRIVER_OUTPUT_DIR}/${HOSTNAME}.${INDEX}"
 		eval "${DRIVER_COMMAND} mkdir -p ${TMPDIR}"
-		eval "${DRIVER_COMMAND} ${EGENHOME}/bin/DriverMain \
+		eval "${DRIVER_COMMAND} ${EGENHOME}/bin/${DBMS}/DriverMain \
 				-c ${CUSTOMERS_INSTANCE} -t ${CUSTOMERS_TOTAL} \
 				-f ${SCALE_FACTOR} -w ${ITD} -d ${DURATION} -y ${SLEEPY} \
 				-u ${U} -n ${PACING_DELAY} ${SEEDARG} -i ${EGENHOME}/flat_in \
