@@ -1,4 +1,5 @@
 add_subdirectory (custom)
+add_subdirectory (pgsql)
 
 install (FILES BaseInterface.h
                BrokerageHouse.h

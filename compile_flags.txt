@@ -4,3 +4,4 @@
 -Iegen/inc
 -I/usr/include/c++/13.2
 -I/usr/include/postgresql/server
+-DPGSQL

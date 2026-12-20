@@ -10,21 +10,20 @@
 
 #include <catalog/pg_type_d.h>
 
-#include "DBConnection.h"
-#include "DBConnectionClientSide.h"
+#include "pgsql/PGSQLDBConnectionClientSide.h"
 
 #define DATELEN 11
 
-CDBConnectionClientSide::CDBConnectionClientSide(const char *szHost,
+CPGSQLDBConnectionClientSide::CPGSQLDBConnectionClientSide(const char *szHost,
 		const char *szDBName, const char *szDBPort, bool bVerbose)
-: CDBConnection(szHost, szDBName, szDBPort, bVerbose)
+: CPGSQLDBConnection(szHost, szDBName, szDBPort, bVerbose)
 {
 }
 
-CDBConnectionClientSide::~CDBConnectionClientSide() {}
+CPGSQLDBConnectionClientSide::~CPGSQLDBConnectionClientSide() {}
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TBrokerVolumeFrame1Input *pIn, TBrokerVolumeFrame1Output *pOut)
 {
 	ostringstream osBrokers;
@@ -90,7 +89,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(const TCustomerPositionFrame1Input *pIn,
+CPGSQLDBConnectionClientSide::execute(const TCustomerPositionFrame1Input *pIn,
 		TCustomerPositionFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -273,7 +272,7 @@ CDBConnectionClientSide::execute(const TCustomerPositionFrame1Input *pIn,
 }
 
 void
-CDBConnectionClientSide::execute(const TCustomerPositionFrame2Input *pIn,
+CPGSQLDBConnectionClientSide::execute(const TCustomerPositionFrame2Input *pIn,
 		TCustomerPositionFrame2Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -343,7 +342,7 @@ CDBConnectionClientSide::execute(const TCustomerPositionFrame2Input *pIn,
 }
 
 void
-CDBConnectionClientSide::execute(const TDataMaintenanceFrame1Input *pIn)
+CPGSQLDBConnectionClientSide::execute(const TDataMaintenanceFrame1Input *pIn)
 {
 	ostringstream osSQL;
 	PGresult *res = NULL;
@@ -771,7 +770,7 @@ CDBConnectionClientSide::execute(const TDataMaintenanceFrame1Input *pIn)
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TMarketWatchFrame1Input *pIn, TMarketWatchFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -970,7 +969,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(const TSecurityDetailFrame1Input *pIn,
+CPGSQLDBConnectionClientSide::execute(const TSecurityDetailFrame1Input *pIn,
 		TSecurityDetailFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -1469,7 +1468,7 @@ CDBConnectionClientSide::execute(const TSecurityDetailFrame1Input *pIn,
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeLookupFrame1Input *pIn, TTradeLookupFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -1678,7 +1677,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeLookupFrame2Input *pIn, TTradeLookupFrame2Output *pOut)
 {
 	PGresult *res = NULL;
@@ -1908,7 +1907,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeLookupFrame3Input *pIn, TTradeLookupFrame3Output *pOut)
 {
 	PGresult *res = NULL;
@@ -2161,7 +2160,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeLookupFrame4Input *pIn, TTradeLookupFrame4Output *pOut)
 {
 	PGresult *res = NULL;
@@ -2254,7 +2253,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeOrderFrame1Input *pIn, TTradeOrderFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -2364,7 +2363,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeOrderFrame2Input *pIn, TTradeOrderFrame2Output *pOut)
 {
 	PGresult *res = NULL;
@@ -2410,7 +2409,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeOrderFrame3Input *pIn, TTradeOrderFrame3Output *pOut)
 {
 	PGresult *res = NULL;
@@ -2963,7 +2962,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeOrderFrame4Input *pIn, TTradeOrderFrame4Output *pOut)
 {
 	PGresult *res = NULL;
@@ -3131,7 +3130,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeResultFrame1Input *pIn, TTradeResultFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -3263,7 +3262,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeResultFrame2Input *pIn, TTradeResultFrame2Output *pOut)
 {
 	PGresult *res = NULL;
@@ -3875,7 +3874,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeResultFrame3Input *pIn, TTradeResultFrame3Output *pOut)
 {
 	PGresult *res = NULL;
@@ -3948,7 +3947,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeResultFrame4Input *pIn, TTradeResultFrame4Output *pOut)
 {
 	PGresult *res = NULL;
@@ -4055,7 +4054,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(const TTradeResultFrame5Input *pIn)
+CPGSQLDBConnectionClientSide::execute(const TTradeResultFrame5Input *pIn)
 {
 	PGresult *res = NULL;
 
@@ -4150,7 +4149,7 @@ CDBConnectionClientSide::execute(const TTradeResultFrame5Input *pIn)
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeResultFrame6Input *pIn, TTradeResultFrame6Output *pOut)
 {
 	PGresult *res = NULL;
@@ -4312,7 +4311,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeStatusFrame1Input *pIn, TTradeStatusFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -4430,7 +4429,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeUpdateFrame1Input *pIn, TTradeUpdateFrame1Output *pOut)
 {
 	PGresult *res = NULL;
@@ -4710,7 +4709,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeUpdateFrame2Input *pIn, TTradeUpdateFrame2Output *pOut)
 {
 	PGresult *res = NULL;
@@ -5049,7 +5048,7 @@ CDBConnectionClientSide::execute(
 }
 
 void
-CDBConnectionClientSide::execute(
+CPGSQLDBConnectionClientSide::execute(
 		const TTradeUpdateFrame3Input *pIn, TTradeUpdateFrame3Output *pOut)
 {
 	PGresult *res = NULL;

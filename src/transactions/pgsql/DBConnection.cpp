@@ -13,12 +13,12 @@
 
 #include <catalog/pg_type_d.h>
 
-#include "DBConnection.h"
+#include "pgsql/PGSQLDBConnection.h"
 
 // Constructor: Creates PgSQL connection
-CDBConnection::CDBConnection(const char *szHost, const char *szDBName,
-		const char *szDBPort, bool bVerbose)
-: m_bVerbose(bVerbose)
+CPGSQLDBConnection::CPGSQLDBConnection(const char *szHost,
+		const char *szDBName, const char *szDBPort, bool bVerbose)
+: CDBConnection(bVerbose)
 {
 	size_t len = 0;
 
@@ -45,20 +45,20 @@ CDBConnection::CDBConnection(const char *szHost, const char *szDBName,
 }
 
 // Destructor: Disconnect from server
-CDBConnection::~CDBConnection()
+CPGSQLDBConnection::~CPGSQLDBConnection()
 {
 	PQfinish(m_Conn);
 }
 
 void
-CDBConnection::begin()
+CPGSQLDBConnection::begin()
 {
 	PGresult *res = PQexec(m_Conn, "BEGIN;");
 	PQclear(res);
 }
 
 void
-CDBConnection::connect()
+CPGSQLDBConnection::connect()
 {
 	m_Conn = PQconnectdb(szConnectStr);
 	if (PQstatus(m_Conn) != CONNECTION_OK) {
@@ -70,7 +70,7 @@ CDBConnection::connect()
 }
 
 void
-CDBConnection::commit()
+CPGSQLDBConnection::commit()
 {
 	PGresult *res = PQexec(m_Conn, "COMMIT;");
 	if (PQresultStatus(res) != PGRES_COMMAND_OK) {
@@ -119,7 +119,7 @@ usecFromPgEpoch(const TIMESTAMP_STRUCT *ts)
 }
 
 string
-CDBConnection::escape(string s)
+CPGSQLDBConnection::escape(string s)
 {
 	char *esc = PQescapeLiteral(m_Conn, s.c_str(), s.length());
 	if (esc == NULL) {
@@ -134,19 +134,19 @@ CDBConnection::escape(string s)
 }
 
 void
-CDBConnection::disconnect()
+CPGSQLDBConnection::disconnect()
 {
 	PQfinish(m_Conn);
 }
 
 PGresult *
-CDBConnection::exec(const char *sql)
+CPGSQLDBConnection::exec(const char *sql)
 {
 	return exec(sql, 0, NULL, NULL, NULL, NULL, 0);
 }
 
 PGresult *
-CDBConnection::exec(const char *sql, int nParams, const Oid *paramTypes,
+CPGSQLDBConnection::exec(const char *sql, int nParams, const Oid *paramTypes,
 		const char *const *paramValues, const int *paramLengths,
 		const int *paramFormats, int resultFormat)
 {
@@ -194,7 +194,7 @@ CDBConnection::exec(const char *sql, int nParams, const Oid *paramTypes,
 }
 
 void
-CDBConnection::execute(const TMarketFeedFrame1Input *pIn,
+CPGSQLDBConnection::execute(const TMarketFeedFrame1Input *pIn,
 		TMarketFeedFrame1Output *pOut, CSendToMarketInterface *pMarketExchange)
 {
 	PGresult *res;
@@ -381,7 +381,7 @@ CDBConnection::execute(const TMarketFeedFrame1Input *pIn,
 }
 
 void
-CDBConnection::execute(const TTradeCleanupFrame1Input *pIn)
+CPGSQLDBConnection::execute(const TTradeCleanupFrame1Input *pIn)
 {
 	PGresult *res = NULL;
 
@@ -572,27 +572,14 @@ CDBConnection::execute(const TTradeCleanupFrame1Input *pIn)
 
 
 void
-CDBConnection::reconnect()
-{
-	disconnect();
-	connect();
-}
-
-void
-CDBConnection::rollback()
+CPGSQLDBConnection::rollback()
 {
 	PGresult *res = PQexec(m_Conn, "ROLLBACK;");
 	PQclear(res);
 }
 
 void
-CDBConnection::setBrokerageHouse(CBrokerageHouse *bh)
-{
-	this->bh = bh;
-}
-
-void
-CDBConnection::setReadCommitted()
+CPGSQLDBConnection::setReadCommitted()
 {
 	PGresult *res = PQexec(
 			m_Conn, "SET TRANSACTION ISOLATION LEVEL READ COMMITTED;");
@@ -600,7 +587,7 @@ CDBConnection::setReadCommitted()
 }
 
 void
-CDBConnection::setReadUncommitted()
+CPGSQLDBConnection::setReadUncommitted()
 {
 	PGresult *res = PQexec(
 			m_Conn, "SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;");
@@ -608,7 +595,7 @@ CDBConnection::setReadUncommitted()
 }
 
 void
-CDBConnection::setRepeatableRead()
+CPGSQLDBConnection::setRepeatableRead()
 {
 	PGresult *res = PQexec(
 			m_Conn, "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;");
@@ -616,7 +603,7 @@ CDBConnection::setRepeatableRead()
 }
 
 void
-CDBConnection::setSerializable()
+CPGSQLDBConnection::setSerializable()
 {
 	PGresult *res
 			= PQexec(m_Conn, "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE");

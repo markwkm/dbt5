@@ -7,7 +7,7 @@
 
 #include <catalog/pg_type_d.h>
 
-#include "DBConnectionServerSide.h"
+#include "pgsql/PGSQLDBConnectionServerSide.h"
 
 // These are inlined function that should only be used here.
 
@@ -118,16 +118,16 @@ void inline TokenizeComposite(const string &str, vector<string> &fields)
 	}
 }
 
-CDBConnectionServerSide::CDBConnectionServerSide(const char *szHost,
+CPGSQLDBConnectionServerSide::CPGSQLDBConnectionServerSide(const char *szHost,
 		const char *szDBName, const char *szDBPort, bool bVerbose)
-: CDBConnection(szHost, szDBName, szDBPort, bVerbose)
+: CPGSQLDBConnection(szHost, szDBName, szDBPort, bVerbose)
 {
 }
 
-CDBConnectionServerSide::~CDBConnectionServerSide() {}
+CPGSQLDBConnectionServerSide::~CPGSQLDBConnectionServerSide() {}
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TBrokerVolumeFrame1Input *pIn, TBrokerVolumeFrame1Output *pOut)
 {
 	ostringstream osBrokers;
@@ -193,7 +193,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(const TCustomerPositionFrame1Input *pIn,
+CPGSQLDBConnectionServerSide::execute(const TCustomerPositionFrame1Input *pIn,
 		TCustomerPositionFrame1Output *pOut)
 {
 	uint64_t cust_id = htobe64((uint64_t) pIn->cust_id);
@@ -319,7 +319,7 @@ CDBConnectionServerSide::execute(const TCustomerPositionFrame1Input *pIn,
 }
 
 void
-CDBConnectionServerSide::execute(const TCustomerPositionFrame2Input *pIn,
+CPGSQLDBConnectionServerSide::execute(const TCustomerPositionFrame2Input *pIn,
 		TCustomerPositionFrame2Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -390,7 +390,7 @@ CDBConnectionServerSide::execute(const TCustomerPositionFrame2Input *pIn,
 }
 
 void
-CDBConnectionServerSide::execute(const TDataMaintenanceFrame1Input *pIn)
+CPGSQLDBConnectionServerSide::execute(const TDataMaintenanceFrame1Input *pIn)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
 	uint64_t c_id = htobe64((uint64_t) pIn->c_id);
@@ -425,7 +425,7 @@ CDBConnectionServerSide::execute(const TDataMaintenanceFrame1Input *pIn)
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TMarketWatchFrame1Input *pIn, TMarketWatchFrame1Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -459,7 +459,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(const TSecurityDetailFrame1Input *pIn,
+CPGSQLDBConnectionServerSide::execute(const TSecurityDetailFrame1Input *pIn,
 		TSecurityDetailFrame1Output *pOut)
 {
 	uint16_t access_lob_flag = htobe16(pIn->access_lob_flag ? 1 : 0);
@@ -723,7 +723,7 @@ CDBConnectionServerSide::execute(const TSecurityDetailFrame1Input *pIn,
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeLookupFrame1Input *pIn, TTradeLookupFrame1Output *pOut)
 {
 	ostringstream osTrades;
@@ -929,7 +929,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeLookupFrame2Input *pIn, TTradeLookupFrame2Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1131,7 +1131,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeLookupFrame3Input *pIn, TTradeLookupFrame3Output *pOut)
 {
 	uint64_t end_trade_dts = htobe64(usecFromPgEpoch(&pIn->end_trade_dts));
@@ -1368,7 +1368,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeLookupFrame4Input *pIn, TTradeLookupFrame4Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1438,7 +1438,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeOrderFrame1Input *pIn, TTradeOrderFrame1Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1485,7 +1485,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeOrderFrame2Input *pIn, TTradeOrderFrame2Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1510,7 +1510,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeOrderFrame3Input *pIn, TTradeOrderFrame3Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1582,7 +1582,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeOrderFrame4Input *pIn, TTradeOrderFrame4Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1626,7 +1626,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeResultFrame1Input *pIn, TTradeResultFrame1Output *pOut)
 {
 	uint64_t trade_id = htobe64((uint64_t) pIn->trade_id);
@@ -1675,7 +1675,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeResultFrame2Input *pIn, TTradeResultFrame2Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1719,7 +1719,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeResultFrame3Input *pIn, TTradeResultFrame3Output *pOut)
 {
 	char buy_value[14];
@@ -1748,7 +1748,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeResultFrame4Input *pIn, TTradeResultFrame4Output *pOut)
 {
 	uint64_t cust_id = htobe64((uint64_t) pIn->cust_id);
@@ -1776,7 +1776,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(const TTradeResultFrame5Input *pIn)
+CPGSQLDBConnectionServerSide::execute(const TTradeResultFrame5Input *pIn)
 {
 	uint64_t broker_id = htobe64((uint64_t) pIn->broker_id);
 	char comm_amount[14];
@@ -1802,7 +1802,7 @@ CDBConnectionServerSide::execute(const TTradeResultFrame5Input *pIn)
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeResultFrame6Input *pIn, TTradeResultFrame6Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1837,7 +1837,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeStatusFrame1Input *pIn, TTradeStatusFrame1Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -1971,7 +1971,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeUpdateFrame1Input *pIn, TTradeUpdateFrame1Output *pOut)
 {
 	ostringstream osTrades;
@@ -2181,7 +2181,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeUpdateFrame2Input *pIn, TTradeUpdateFrame2Output *pOut)
 {
 	uint64_t acct_id = htobe64((uint64_t) pIn->acct_id);
@@ -2385,7 +2385,7 @@ CDBConnectionServerSide::execute(
 }
 
 void
-CDBConnectionServerSide::execute(
+CPGSQLDBConnectionServerSide::execute(
 		const TTradeUpdateFrame3Input *pIn, TTradeUpdateFrame3Output *pOut)
 {
 	uint64_t end_trade_dts = htobe64(usecFromPgEpoch(&pIn->end_trade_dts));
